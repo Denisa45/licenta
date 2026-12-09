@@ -7,6 +7,7 @@ services:
     name: mana-in-mana-api
     runtime: docker
     plan: free
+    region: frankfurt      # aproape de România și de baza Neon din Frankfurt
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
