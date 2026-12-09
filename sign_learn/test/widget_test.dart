@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:sign_learn/dynamic_sign_classifier.dart';
 import 'package:sign_learn/sign_classifier.dart';
 
 void main() {
@@ -7,7 +8,17 @@ void main() {
 
   test('Dart network gives the same output as Python (selfTest)', () async {
     final classifier = await SignClassifier.load();
-    expect(classifier.labels, ['1', '2', '3', '4', '5']);
+    expect(classifier.labels, ['1', '2', '3', '4', '5', 'A', 'L']);
+    final diff = classifier.selfTest();
+    expect(diff, isNotNull);
+    expect(diff!, lessThan(1e-4));
+  });
+
+  test('Dart GRU gives the same output as Keras (selfTest)', () async {
+    final classifier = await DynamicSignClassifier.load();
+    expect(classifier, isNotNull, reason: 'assets/seq_model.json is missing');
+    expect(classifier!.labels, hasLength(15));
+    expect(classifier.frames, 30);
     final diff = classifier.selfTest();
     expect(diff, isNotNull);
     expect(diff!, lessThan(1e-4));

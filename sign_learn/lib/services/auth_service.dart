@@ -39,17 +39,22 @@ class AuthService extends ChangeNotifier {
   /// La pornire: dacă există un token salvat, îl verifică la server.
   Future<void> init() async {
     _api.onUnauthorized = signOut;
-    await _api.loadToken();
-    if (_api.hasToken) {
-      try {
+    try {
+      await _api.loadToken();
+      if (_api.hasToken) {
         _user = AppUser.fromJson(await _api.get('/auth/me'));
-      } on ApiException catch (e) {
-        // Fără conexiune păstrăm tokenul; un token invalid îl ștergem.
-        if (e.statusCode == 401) await _api.setToken(null);
       }
+    } on ApiException catch (e) {
+      // Fără conexiune păstrăm tokenul; un token invalid îl ștergem.
+      if (e.statusCode == 401) await _api.setToken(null);
+    } catch (_) {
+      // Orice altă eroare: mergem la ecranul de login în loc să rămânem
+      // la nesfârșit pe ecranul de încărcare.
+      _user = null;
+    } finally {
+      _ready = true;
+      notifyListeners();
     }
-    _ready = true;
-    notifyListeners();
   }
 
   Future<void> signIn(String email, String password) =>

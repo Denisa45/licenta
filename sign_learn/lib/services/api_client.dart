@@ -73,14 +73,23 @@ class ApiClient {
       res = await http.Response.fromStream(
         await _http.send(request).timeout(_timeout),
       );
-    } on TimeoutException {
-      throw const ApiException('network-request-failed');
-    } on http.ClientException {
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      // Timeout, no connection, TLS handshake, DNS...: all mean the server
+      // could not be reached. Catch them all so no caller is left hanging.
       throw const ApiException('network-request-failed');
     }
 
-    final text = utf8.decode(res.bodyBytes);
-    final data = text.isEmpty ? null : jsonDecode(text);
+    final text = utf8.decode(res.bodyBytes, allowMalformed: true);
+    dynamic data;
+    try {
+      data = text.isEmpty ? null : jsonDecode(text);
+    } on FormatException {
+      // Not JSON: e.g. the HTML page a cloud host shows while the server is
+      // still starting. Treat it as a server error, not a crash.
+      throw ApiException('http-${res.statusCode}', res.statusCode);
+    }
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
 
     if (res.statusCode == 401 && _token != null && !path.startsWith('/auth/')) {
