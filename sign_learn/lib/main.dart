@@ -46,8 +46,30 @@ class AuthGate extends StatelessWidget {
       listenable: auth,
       builder: (context, _) {
         if (!auth.ready) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          // Checking the saved sign-in. A free cloud server that was asleep
+          // needs up to a minute to answer, so say so instead of a bare spinner.
+          return Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 24),
+                    Text(
+                      tr(
+                        'Se conectează la server...\n'
+                            'Prima pornire după o pauză poate dura până la un minut.',
+                        'Connecting to the server...\n'
+                            'The first start after a break can take up to a minute.',
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           );
         }
         // Keyed by user id so the screens reload their data after a new sign-in.
