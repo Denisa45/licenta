@@ -34,6 +34,12 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // No R8 shrinking: shared_preferences_android 2.5 (and the hand
+            // landmarker) call Kotlin/Java methods by name through JNI, and R8
+            // renames or removes them ("NoSuchMethodError ... getAll") in
+            // release builds. The APK is a few MB bigger, but it works.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
