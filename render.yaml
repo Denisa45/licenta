@@ -1,0 +1,19 @@
+# Publicarea serverului pe Render (https://render.com), planul gratuit.
+# Render citește fișierul ăsta la "New > Blueprint" și creează serviciul web.
+# Baza de date e separată (ex. Neon, gratuit): adresa ei se pune în
+# DATABASE_URL, în pagina serviciului pe Render (Environment).
+services:
+  - type: web
+    name: mana-in-mana-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false          # o completezi tu, din Neon
+      - key: JWT_SECRET
+        generateValue: true  # Render generează o valoare aleatorie
+      - key: ROBOT_API_KEY
+        generateValue: true

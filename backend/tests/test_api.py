@@ -137,3 +137,13 @@ def test_robot_word_and_expired(client):
     assert job["id"] == word["id"] and job["is_word"]
     assert [s["sign_id"] for s in job["steps"]] == ["1", "2"]
     assert client.get(f"/robot/commands/{old['id']}", headers=h).json()["status"] == "expired"
+
+
+# ---- configurare ----
+
+def test_cloud_database_url_gets_psycopg_driver():
+    from app.config import Settings
+    for url in ("postgres://u:p@h/db", "postgresql://u:p@h/db?sslmode=require"):
+        assert Settings(database_url=url).database_url.startswith("postgresql+psycopg://u:p@h/db")
+    local = "postgresql+psycopg://mana:mana@localhost:5432/mana_in_mana"
+    assert Settings(database_url=local).database_url == local

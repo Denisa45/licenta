@@ -8,6 +8,8 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", f"sqlite:///{_tmp}/test.db"
 )
 os.environ["ROBOT_API_KEY"] = "cheie-test"
+# Testele folosesc semnele de exemplu (0-5), nu data/signs.json, care se schimbă.
+os.environ["SIGNS_FILE"] = os.path.join(os.path.dirname(__file__), "..", "data", "signs.example.json")
 os.environ["JWT_SECRET"] = "secret-test"
 
 import pytest  # noqa: E402

@@ -29,6 +29,30 @@ docker compose up --build
 - API: http://localhost:8000
 - Documentația interactivă a API-ului (poți testa fiecare cerere): http://localhost:8000/docs
 
+## Publicare în cloud (Render + Neon, gratuit)
+
+Așa aplicația merge de oriunde, nu doar în rețeaua Wi-Fi a laptopului.
+
+1. **Baza de date pe [Neon](https://neon.tech):** cont nou, apoi *Create project*.
+   Copiezi *Connection string* (începe cu `postgresql://...`).
+2. **Serverul pe [Render](https://render.com):** cont nou cu GitHub, apoi
+   *New > Blueprint*, alegi repository-ul. Render citește `render.yaml` din
+   rădăcina proiectului și creează serviciul `mana-in-mana-api`.
+3. La `DATABASE_URL` lipești adresa de la Neon (serverul adaugă singur
+   driverul `+psycopg`). `JWT_SECRET` și `ROBOT_API_KEY` le generează Render.
+4. După build (câteva minute), serverul e la `https://mana-in-mana-api.onrender.com`
+   (adresa exactă apare în pagina serviciului). Verificare: `/health` și `/docs`.
+   La prima pornire creează tabelele și încarcă semnele din `data/signs.json`.
+5. Aplicația, cu adresa serverului:
+   ```bash
+   flutter build apk --release --dart-define=API_URL=https://mana-in-mana-api.onrender.com
+   ```
+
+Pe planul gratuit, Render oprește serverul după 15 minute fără cereri. Prima
+cerere după aceea durează 30–60 s (aplicația așteaptă până la 60 s).
+Semne noi sau schimbate în `data/signs.json` se încarcă din pagina serviciului,
+*Shell*: `python -m app.seed data/signs.json`.
+
 ## Pornire fără Docker
 
 1. Instalează PostgreSQL și creează baza de date:

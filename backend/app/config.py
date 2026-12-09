@@ -1,6 +1,7 @@
 """Setările serverului, citite din variabile de mediu (sau din fișierul .env)."""
 from pathlib import Path
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -29,6 +30,16 @@ class Settings(BaseSettings):
 
     # Originile permise pentru Flutter Web (CORS). "*" = oricare.
     cors_origins: list[str] = ["*"]
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg(cls, url: str) -> str:
+        """Serviciile cloud (Neon, Render, Railway) dau adresa ca postgres://...
+        sau postgresql://...; SQLAlchemy are nevoie de driverul psycopg în ea."""
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
 
 settings = Settings()

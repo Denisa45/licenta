@@ -29,7 +29,9 @@ class ApiClient {
   static final instance = ApiClient._();
 
   static const _tokenKey = 'auth_token';
-  static const _timeout = Duration(seconds: 15);
+  // Un server gratuit din cloud (Render) adoarme după 15 minute fără cereri și
+  // se trezește în 30-60 s, așa că prima cerere poate dura mult.
+  static const _timeout = Duration(seconds: 60);
 
   final _http = http.Client();
   String? _token;
