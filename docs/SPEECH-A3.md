@@ -126,4 +126,4 @@ To sum up: a three-tier, client-server system with machine learning at the edge,
 
 Let me show you quickly. [on the tablet] I log in, open a lesson, and make the sign. [point at the camera] Recognition happens right here on the tablet. [on the laptop, pgAdmin or the server log] And here is the one row that reached the server: the sign and the confidence — no image.
 
-Thank you. We're happy to take questions — and our agent can show you any part of the code.
+Thank you. We're happy to take questions, and we can show any part of the code.
