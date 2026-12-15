@@ -53,7 +53,7 @@ screens, then the camera and MediaPipe, then my two classifiers written in Dart,
 at the bottom the services, which talk to the server through one **ApiClient**.
 
 The app talks to **my own server**, written in **FastAPI** with a **PostgreSQL**
-database, over HTTP and JSON. At the beginning I used Firebase, but I replaced it:
+database, over HTTPS and JSON. The server is **deployed in the cloud**, on Render. At the beginning I used Firebase, but I replaced it:
 now I have full control over the data and no cost per read.
 
 On the tablet I only keep a few things locally: the login token, the chosen language,
@@ -66,7 +66,7 @@ The main technologies:
 
 - **Flutter and Dart** for the user interface – one codebase, compiled to native code.
 - The **camera** package and **hand_landmarker**, which runs Google's **MediaPipe** on the device and finds 21 points on the hand.
-- **FastAPI and PostgreSQL** for the backend, running in **Docker**.
+- **FastAPI and PostgreSQL** for the backend, packaged with **Docker** and **deployed in the cloud**: the server on **Render**, the database on **Neon**.
 - **TensorFlow and Keras** to train the models.
 - Some **native Android** code: CameraX and JNI, so MediaPipe can be called from the app.
 - And I test everything on a real device: a **Samsung Galaxy Tab S9 FE+** with Android 16.
@@ -148,8 +148,9 @@ creating an account and logging in, the learning path with lessons and quizzes,
 practice with both kinds of signs, and the progress statistics – in two languages,
 with a light and a dark theme.
 
-The app runs as a **release APK** on a real tablet. The server runs in Docker, it has
-**9 automated tests**, and it is ready to be deployed to the cloud.
+The app runs as a **release APK** on a real tablet. The server is **already deployed in
+the cloud** – on Render, with the database on Neon – so the app works anywhere with
+internet, **without my laptop**. And the server has **9 automated tests**.
 
 ## Slide 13 – Challenges and how I solved them
 
@@ -165,7 +166,7 @@ Of course, there were problems along the way. Here are five real ones:
 
 What comes next:
 
-- First, **deploying the server to the cloud**, so the app works without my laptop.
+- The server is **already in the cloud**. The next step is to keep it **always on**: on the free plan it goes to sleep when nobody uses it, so the first request after a break is slow.
 - Then an **offline-first** mode: lessons and progress saved locally and synced when the connection comes back.
 - **iOS and web** – the interface already works there; only the recognition part is missing.
 - And **downloading new models from the server**, so I can add signs without publishing a new version of the app.
@@ -199,6 +200,11 @@ recording day for signs with motion.
 **Why did you replace Firebase?**
 Cost per read, little control over the data, and I needed relational data and my own
 logic on the server.
+
+**Where does the server run?**
+In the cloud: the FastAPI server on Render, the PostgreSQL database on Neon. The app
+is built with the server's address, so it works on any network. The free plan sleeps
+when idle, so I open the server once a few minutes before a demo to wake it up.
 
 **Does it work on iOS?**
 The interface does. The recognition plugin is Android-only for now; that is on the
